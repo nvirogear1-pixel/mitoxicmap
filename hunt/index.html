@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apple Drive hunt map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#0d1117;--sf:#131a23;--bd:#243040;--tx:#e8eef4;--mut:#93a6b8;--ac:#3ddc84;--amb:#f5a623;--red:#e2635c;--blu:#5aa9e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{padding:34px 0 18px;border-bottom:1px solid var(--bd)}
+.brand{font:700 11px/1 sans-serif;letter-spacing:.2em;color:var(--ac)}
+h1{font-size:clamp(24px,4.4vw,36px);line-height:1.15;margin:10px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mut);max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:22px 0}
+.st{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.st b{display:block;font-size:26px;line-height:1.1;color:var(--ac)}
+.st span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#map{height:430px;border:1px solid var(--bd);border-radius:14px;margin:8px 0 4px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:16px 0}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+button{background:var(--ac);color:#07130c;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer}
+button.gh{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+select{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+#stitle{font-size:20px;font-weight:700;margin-bottom:6px}
+#sbody{color:#c8d6e2}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--bd)}
+td{padding:8px 6px;border-bottom:1px solid #1b2430}
+td.d{color:var(--ac);font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,monospace;font-size:11px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.wr{display:flex;align-items:center;gap:14px}
+footer{color:var(--mut);font-size:12px;padding:26px 0 40px;border-top:1px solid var(--bd);margin-top:20px}
+.legal{background:#1a1410;border:1px solid #4a3520;border-radius:10px;padding:12px;font-size:13px;color:#e8cfa8}
+</style></head><body>
+<div class="wrap">
+<header>
+<div class="brand">NVIROGEAR &middot; HUNT MAP</div>
+<h1>13520 Apple Drive &mdash; your huntable ground</h1>
+<p class="sub">Crockery Township, Ottawa County. Parcel geometry from Ottawa County ParcelsPublic. Weather from the National Weather Service, Grand Rapids office.</p>
+</header>
+
+<div class="stats">
+<div class="st"><b>24.02</b><span>Your home parcel, acres</span></div>
+<div class="st"><b>64.26</b><span>Your continuous acres</span></div>
+<div class="st"><b>104.49</b><span>Including neighbour</span></div>
+<div class="st"><b>8:07</b><span>Sunrise, Dec 13</span></div>
+<div class="st"><b>W 9</b><span>Wind, mph</span></div>
+</div>
+
+<div id="map"></div>
+
+<div class="ctl">
+<button id="play">Play the walkthrough</button>
+<button class="gh" id="next">Next &rsaquo;</button>
+<button class="gh" id="prev">&lsaquo; Back</button>
+<select id="voice" aria-label="Voice"></select>
+</div>
+
+<div class="card">
+<div id="stitle">Your ground, measured</div>
+<div id="sbody"></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>Tomorrow, hour by hour</h2>
+<table><thead><tr><th>Time</th><th>Wind</th><th>Speed</th></tr></thead><tbody><tr><td>7 AM</td><td class=d>W</td><td class=d>9 mph</td></tr><tr><td>8 AM</td><td class=d>W</td><td class=d>9 mph</td></tr><tr><td>9 AM</td><td class=d>W</td><td class=d>9 mph</td></tr><tr><td>10 AM</td><td class=d>W</td><td class=d>9 mph</td></tr><tr><td>11 AM</td><td class=d>WSW</td><td class=d>10 mph</td></tr></tbody></table>
+<p class="mono" style="margin-top:10px">NWS hourly, grid GRR 25/52. Sunrise 8:07 AM, sunset 5:09 PM. Legal light from about 7:37 AM.</p>
+</div>
+<div class="card"><h2>Parcels touching yours</h2>
+<table><thead><tr><th>Address</th><th>Acres</th><th>Owner</th><th>Name</th><th>PIN</th></tr></thead><tbody><tr><td>no situs address</td><td class=d>40.23</td><td>Neighbour</td><td>KILCHERMANN PATRICK J-AMANDA S</td><td class=mono>70-04-07-200-002</td></tr><tr><td>no situs address</td><td class=d>30.70</td><td>Yours</td><td>RUSCETT RONALD W-SYLVIA P TRUST</td><td class=mono>70-04-08-100-008</td></tr><tr><td>13520 APPLE DR</td><td class=d>24.02</td><td>Yours</td><td>RUSCETT RONALD W-SYLVIA P TRUST</td><td class=mono>70-04-08-100-006</td></tr><tr><td>no situs address</td><td class=d>9.54</td><td>Yours</td><td>RUSCETT RONALD W-SYLVIA P TRUST</td><td class=mono>70-04-08-100-023</td></tr></tbody></table>
+</div>
+</div>
+
+<div class="card">
+<div class="legal"><b>Before you sit.</b> Michigan's firearm deer season closed November 30. Mid-December is archery, plus a late antlerless firearm season in some counties, so confirm what is open in Ottawa County and on this land before you carry a firearm. The trust's permission covers you; a guest needs it in writing.</div>
+</div>
+
+<footer>Sources: Ottawa County ParcelsPublic (queried 2026-12-12), NWS api.weather.gov, sunrise-sunset.org. Acreage as recorded by the county. Parcel lines are approximate for display and are not a survey.</footer>
+</div>
+<script>
+const SC = [{"t": "Your ground, measured", "b": "13520 Apple Drive is 24.02 acres. Two parcels in the trust touch it directly: one at 30.70 acres and one at 9.54 acres. That gives you 64.26 continuous acres of your own ground to hunt."}, {"t": "The neighbour edge", "b": "A 40.23 acre parcel owned by Kilchermann touches your north side. It is not yours, so the huntable figure stays 64.26 acres, but it matters because deer do not stop at a property line. Your best edge is the one against that cover."}, {"t": "Tomorrow morning", "b": "Sunrise is 8:07 AM. Legal shooting light starts about 7:37, thirty minutes before. The wind holds west at nine miles an hour from seven through ten, backing slightly west-southwest by eleven. Mostly sunny, thirty-three to thirty-eight degrees."}, {"t": "What the west wind means", "b": "With wind out of the west, your scent travels east. Approach from the east side and set up downwind of where you expect deer to move. Sitting on the west edge with a west wind blows your scent straight into the cover you are watching."}, {"t": "Two stands to start", "b": "One on the east boundary looking west into your own timber, and one where your 24 acre parcel meets the 30 acre piece, so you can watch the seam between them. Check both for a safe backstop before you sit."}];
+const WIND = [{"h": "7 AM", "d": "W", "s": 9}, {"h": "8 AM", "d": "W", "s": 9}, {"h": "9 AM", "d": "W", "s": 9}, {"h": "10 AM", "d": "W", "s": 9}, {"h": "11 AM", "d": "WSW", "s": 10}];
+const PARCELS = [{"pin": "70-04-08-100-008", "owner": "RUSCETT RONALD W-SYLVIA P TRUST", "ac": 30.7, "addr": "", "cls": "RESIDENTIAL-VACANT", "mine": true, "geom": {"type": "Polygon", "coordinates": [[[-86.11647513338023, 43.09582796664933], [-86.11889886595935, 43.09580644350347], [-86.11889260187839, 43.0976087106508], [-86.12133141745625, 43.09758775716342], [-86.12133155110905, 43.09761500503302], [-86.12133598197393, 43.09852046915839], [-86.12134024103884, 43.09939064428373], [-86.12134582556595, 43.10053173390654], [-86.1164433227731, 43.098514009644546], [-86.11647513338023, 43.09582796664933]]]}}, {"pin": "70-04-07-200-002", "owner": "KILCHERMANN PATRICK J-AMANDA S", "ac": 40.23, "addr": "", "cls": "RESIDENTIAL-VACANT", "mine": false, "geom": {"type": "Polygon", "coordinates": [[[-86.13131267854699, 43.10295451740809], [-86.13130079378595, 43.10295452618301], [-86.12717625208671, 43.102957503176924], [-86.12701355298886, 43.102957617444304], [-86.12631841132432, 43.10267140283532], [-86.12624729333598, 43.09934971691883], [-86.12681143244654, 43.09934892877413], [-86.12704990984477, 43.099348584454894], [-86.12900640828886, 43.09934574780128], [-86.12917898657119, 43.09934549700092], [-86.13128705553703, 43.099342417268176], [-86.13131267854699, 43.10295451740809]]]}}, {"pin": "70-04-08-100-023", "owner": "RUSCETT RONALD W-SYLVIA P TRUST", "ac": 9.54, "addr": "", "cls": "RESIDENTIAL-VACANT", "mine": true, "geom": {"type": "Polygon", "coordinates": [[[-86.12622860671537, 43.09847684277751], [-86.12624729669903, 43.099349834820714], [-86.12134024103884, 43.09939064428373], [-86.12133598197393, 43.09852046915839], [-86.12622860671537, 43.09847684277751]]]}}, {"pin": "70-04-08-100-006", "owner": "RUSCETT RONALD W-SYLVIA P TRUST", "ac": 24.02, "addr": "13520 APPLE DR", "cls": "RESIDENTIAL-IMPROVED", "mine": true, "geom": {"type": "Polygon", "coordinates": [[[-86.12624729669903, 43.099349834820714], [-86.12631639271297, 43.10257712244331], [-86.12134582556595, 43.10053173390654], [-86.12134024103884, 43.09939064428373], [-86.12624729669903, 43.099349834820714]]]}, "home": true}];
+const map = L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap, &copy; CARTO'}).addTo(map);
+const group = [];
+PARCELS.forEach(p=>{
+  const col = p.mine ? '#3ddc84' : '#f5a623';
+  const lay = L.geoJSON({type:'Feature',geometry:p.geom},{style:{color:col,weight:p.home?4:2,fillColor:col,fillOpacity:p.home?0.34:0.16}});
+  lay.bindPopup('<b>'+(p.addr||'No situs address')+'</b><br>'+p.ac.toFixed(2)+' acres<br>'+(p.mine?'Yours':'Neighbour')+'<br><span style="font-size:11px">'+p.pin+'</span>');
+  lay.addTo(map); group.push({lay:lay,p:p});
+});
+map.fitBounds(L.featureGroup(group.map(g=>g.lay)).getBounds(),{padding:[30,30]});
+L.control.scale({imperial:true,metric:false}).addTo(map);
+
+let i=0, playing=false, timer=null;
+const voiceSel=document.getElementById('voice');
+function fillVoices(){
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+  voiceSel.innerHTML='';
+  vs.forEach((v,idx)=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' ('+v.lang+')';voiceSel.appendChild(o);});
+  const pref=vs.findIndex(v=>/Samantha|Aria|Jenny|Google US English/i.test(v.name));
+  if(pref>=0) voiceSel.selectedIndex=pref;
+}
+if(typeof speechSynthesis!=='undefined'){fillVoices();speechSynthesis.onvoiceschanged=fillVoices;}
+function say(txt){
+  if(typeof speechSynthesis==='undefined')return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  const vs=speechSynthesis.getVoices(); const pick=vs.find(v=>v.name===voiceSel.value); if(pick)u.voice=pick;
+  u.rate=0.92;u.pitch=0.98;speechSynthesis.speak(u);
+}
+function render(talk){
+  document.getElementById('stitle').textContent=SC[i].t;
+  document.getElementById('sbody').textContent=SC[i].b;
+  document.querySelectorAll('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));
+  if(talk)say(SC[i].t+'. '+SC[i].b);
+}
+document.getElementById('next').onclick=()=>{i=(i+1)%SC.length;render(true);};
+document.getElementById('prev').onclick=()=>{i=(i-1+SC.length)%SC.length;render(true);};
+document.getElementById('play').onclick=function(){
+  playing=!playing;
+  this.textContent=playing?'Pause':'Play the walkthrough';
+  if(playing){render(true);timer=setInterval(()=>{i=(i+1)%SC.length;render(true);},14000);}
+  else{clearInterval(timer);if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();}
+};
+const dots=document.createElement('div');dots.style.cssText='display:flex;gap:6px;margin:8px 0';
+SC.forEach((_,k)=>{const d=document.createElement('span');d.className='dot';d.style.cssText='width:8px;height:8px;border-radius:50%;background:#2a3a4a;display:inline-block;cursor:pointer';d.onclick=()=>{i=k;render(true);};dots.appendChild(d);});
+document.querySelector('.ctl').appendChild(dots);
+render(false);
+</script></body></html>
